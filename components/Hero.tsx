@@ -1,69 +1,19 @@
-"use client";
-
-import { motion } from "framer-motion";
-
 export default function Hero() {
-    const scrollToForm = () => {
-        document.getElementById("submit-form")?.scrollIntoView({ behavior: "smooth" });
-    };
-
     return (
-        <section className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-black">
-            {/* Background Texture - CSS Gradient Fallback */}
-            <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-gray-800 via-black to-black pointer-events-none"></div>
-
-            {/* Content */}
-            <div className="z-10 text-center px-4">
-                <motion.h1
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, ease: "easeOut" }}
-                    className="text-6xl md:text-9xl font-heading font-bold text-brand-red tracking-tighter mb-4 glitch-text neon-text-red"
-                    data-text="CONFESSIONS"
-                >
-                    CONFESSIONS
-                </motion.h1>
-
-                <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.5, duration: 0.8 }}
-                    className="text-xl md:text-2xl text-white font-light tracking-widest mb-2"
-                >
-                    ANONYMOUS. RAW. REAL.
-                </motion.p>
-
-                <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.8, duration: 0.8 }}
-                    className="text-gray-400 text-sm md:text-base mb-12"
-                >
-                    Watch and share true stories from real people
-                </motion.p>
-
-                <motion.button
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ delay: 1, duration: 0.3 }}
-                    onClick={scrollToForm}
-                    className="bg-brand-red text-white font-bold py-4 px-8 rounded-none text-lg tracking-wider hover:bg-red-700 transition-colors"
-                >
-                    SUBMIT YOUR CONFESSION
-                </motion.button>
+        <section className="flex min-h-[80svh] flex-col items-center justify-center bg-[radial-gradient(circle_at_center,#1c1c1c,#000_70%)] px-4 py-20 text-center">
+            <h1 className="font-heading text-6xl font-bold tracking-tight text-brand-red sm:text-8xl md:text-9xl">CONFESSIONS</h1>
+            <p className="mt-6 text-2xl text-white md:text-3xl">Say the thing you’ve never said.</p>
+            <p className="mt-3 max-w-md text-gray-300">
+                No account, no name, no email. Some become short films, told by a voice that isn’t yours.
+            </p>
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+                <a href="#write" className="bg-brand-red px-8 py-4 text-lg font-bold text-white hover:bg-red-800">
+                    Write yours
+                </a>
+                <a href="#watch" className="border border-gray-500 px-8 py-4 text-lg font-bold text-white hover:border-white">
+                    Watch one
+                </a>
             </div>
-
-            {/* Scroll Indicator */}
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2, duration: 1 }}
-                className="absolute bottom-8 text-gray-500 text-xs tracking-widest animate-bounce"
-            >
-                SCROLL TO WATCH
-            </motion.div>
         </section>
     );
 }
