@@ -1,71 +1,51 @@
-# Confessions Web Platform
+# Confessions
 
-A cinematic, anonymous confession platform built with Next.js 14, Tailwind CSS, and Google Sheets.
+A one-page site for the Confessions short-video channel. People can watch a video, send a confession without an account, delete it later with a code, and report a video. Stories go to a private Google Sheet for a person to review. Nothing is published automatically.
 
-## Features
+Next.js 16 (App Router), Tailwind CSS 4, Google Sheets, hosted on Vercel.
 
-- **Anonymous Submissions:** Secure form to submit confessions directly to Google Sheets.
-- **Cinematic Design:** Dark mode, immersive typography, and smooth animations.
-- **Video Showcase:** Grid layout for YouTube Shorts embeds.
-- **Responsive:** Optimized for mobile and desktop.
+## Run it
 
-## Media Assets & Content
+```bash
+npm install
+npm run dev
+npm test && npm run typecheck && npm run lint
+```
 
-This repository also contains the media assets and workflow configurations for the "Confessions" content channel.
+Without the Google settings below, the form shows as closed.
 
-### Current Assets
-- **Audio**: AI-generated voiceovers (ElevenLabs).
-- **Video**: Confession video clips and master edits.
-- **Images**: Thumbnails and cover art.
-- **Subtitles**: Exported subtitle files for video content.
+| Setting | What it does |
+| --- | --- |
+| `GOOGLE_SHEETS_SPREADSHEET_ID` | The sheet to write to |
+| `GOOGLE_SHEETS_CLIENT_EMAIL` | The service account. Give it Editor access to the sheet |
+| `GOOGLE_SHEETS_PRIVATE_KEY` | Its private key, newlines included |
+| `SUBMISSIONS_PAUSED` | Set to `true` to close the form. Reports and removals keep working |
 
-### Workflow
-The general workflow involves:
-1. Generating voiceovers via ElevenLabs.
-2. Composing video clips with overlaying audio and subtitles.
-3. Preparing assets for publication.
+Changes to these settings take effect on the next deploy. Vercel preview builds never write to the sheet.
 
-## Tech Stack
+## The sheet
 
-- **Framework:** Next.js 14 (App Router)
-- **Styling:** Tailwind CSS v4
-- **Animations:** Framer Motion
-- **Forms:** React Hook Form
-- **Database:** Google Sheets (via `google-spreadsheet`)
+The site creates the tabs it needs. In an existing `Submissions` tab it adds the `Flags` and `Code` columns after the ones already there. `Email` is kept for old rows and no longer filled.
 
-## Setup
+| Status | Meaning |
+| --- | --- |
+| `PENDING` | Nothing was flagged. Still needs a person to read it |
+| `HOLD` | The check found something. Read `Flags` first |
+| `USED` and a link | You type this when a story becomes a video |
+| `REMOVED BY WRITER` | The writer used their code and the story is gone. If it says `was USED`, take that video down |
 
-1.  **Install Dependencies:**
-    ```bash
-    npm install
-    ```
+`Reports` holds what people report. Check it every day while the form is open.
 
-2.  **Environment Variables:**
-    Create a `.env.local` file with the following credentials (from your Google Service Account):
-    ```env
-    GOOGLE_SHEETS_SPREADSHEET_ID=your_sheet_id
-    GOOGLE_SHEETS_CLIENT_EMAIL=your_service_account_email
-    GOOGLE_SHEETS_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n..."
-    ```
+The check in `lib/screen.ts` is simple word matching in English. It turns away contact details and writers who say they are under 18, and flags self-harm, violence, children and possible names. It will miss things, so read every story before using it.
 
-3.  **Run Development Server:**
-    ```bash
-    npm run dev
-    ```
+## Before publishing a story
 
-## Deployment (Vercel)
+1. Change every detail that could point to a real person.
+2. Don't use a story that names or accuses someone, or anything sexual that involves a minor.
+3. Don't use a `HOLD` story about self-harm.
+4. Label AI voices and pictures where the platform asks for it.
+5. Don't call a story true unless you know that it is.
 
-1.  **Push to GitHub/GitLab/Bitbucket.**
-2.  **Import Project in Vercel.**
-3.  **Configure Environment Variables:**
-    - Add `GOOGLE_SHEETS_SPREADSHEET_ID`
-    - Add `GOOGLE_SHEETS_CLIENT_EMAIL`
-    - Add `GOOGLE_SHEETS_PRIVATE_KEY` (Copy the full key including newlines)
-4.  **Deploy.**
+## Media in this repository
 
-## Google Sheets Setup
-
-Ensure your Google Sheet has a tab named `Submissions` with the following header row:
-`Timestamp | Title | Story | Email | Status`
-
-The service account email must have **Editor** access to the sheet.
+The clips, voiceover, cover art and subtitles in the root folder are working files for the channel. The site only uses `public/videos/`.

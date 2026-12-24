@@ -1,17 +1,18 @@
-import Hero from "@/components/Hero";
-import VideoGrid from "@/components/VideoGrid";
-import SubmissionForm from "@/components/SubmissionForm";
-import About from "@/components/About";
+import FeaturedVideo from "@/components/FeaturedVideo";
 import Footer from "@/components/Footer";
+import Hero from "@/components/Hero";
+import SubmissionForm from "@/components/SubmissionForm";
+import { getMode } from "@/lib/mode";
 
 export default function Home() {
-  return (
-    <main className="min-h-screen bg-black text-white selection:bg-brand-red selection:text-white">
-      <Hero />
-      <VideoGrid />
-      <SubmissionForm />
-      <About />
-      <Footer />
-    </main>
-  );
+    return (
+        <>
+            <main>
+                <Hero />
+                <FeaturedVideo />
+                <SubmissionForm mode={getMode()} />
+            </main>
+            <Footer />
+        </>
+    );
 }
