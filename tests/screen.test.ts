@@ -59,6 +59,20 @@ test('self-harm help comes first when a story raises several things', () => {
     assert.equal(result.outcome === 'hold' && result.help, 'self-harm');
 });
 
+test('a story that is turned away still brings up help', () => {
+    for (const story of [
+        "I'm 16 and I want to die.",
+        'I am in middle school and I keep cutting myself.',
+        'I want to die. Call me at 555-010-1234.',
+        'Write to me at someone@example.com before I kill myself.',
+    ]) {
+        const result = screen('A title', normalize(story));
+        assert.equal(result.outcome, 'reject', story);
+        assert.equal(result.help, 'self-harm', story);
+    }
+    assert.equal(screen('A title', "I'm 15 and nobody knows.").help, null);
+});
+
 test('children are flagged, and abuse only when both are in one sentence', () => {
     assert.deepEqual(flagsOf('The kids were asleep. I slept with the neighbour.'), ['minor']);
     assert.deepEqual(flagsOf('My uncle abused me when I was a child.'), ['child-safety']);

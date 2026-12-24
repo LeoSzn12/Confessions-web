@@ -6,7 +6,7 @@ export type Flag = 'self-harm' | 'minor' | 'child-safety' | 'violence' | 'possib
 export type Help = 'self-harm' | 'child-safety' | 'violence';
 
 export type ScreenResult =
-    | { outcome: 'reject'; message: string }
+    | { outcome: 'reject'; message: string; help: Help | null }
     | { outcome: 'ok' | 'hold'; flags: Flag[]; help: Help | null };
 
 const CONTACT_PATTERNS: { what: string; pattern: RegExp }[] = [
@@ -60,22 +60,6 @@ export function normalize(text: string): string {
 export function screen(title: string, story: string): ScreenResult {
     const text = `${title}\n${story}`;
 
-    const contact = CONTACT_PATTERNS.find(({ pattern }) => pattern.test(text));
-    if (contact) {
-        return {
-            outcome: 'reject',
-            message: `This looks like it includes ${contact.what}. Take it out so nobody can be traced, then send again.`,
-        };
-    }
-
-    if (UNDER_18_NOW.test(text)) {
-        return {
-            outcome: 'reject',
-            message:
-                'Confessions is for adults, so we can’t take this and nothing was saved. If something is wrong at home or someone is hurting you, Childhelp answers at 1-800-422-4453 in the US, any time.',
-        };
-    }
-
     const flags: Flag[] = [];
     if (SELF_HARM.test(text)) flags.push('self-harm');
     if (MINOR.test(text)) {
@@ -94,6 +78,25 @@ export function screen(title: string, story: string): ScreenResult {
           : flags.includes('violence')
             ? 'violence'
             : null;
+
+    // A story we turn away can still come from someone in danger, so every answer carries help.
+    const contact = CONTACT_PATTERNS.find(({ pattern }) => pattern.test(text));
+    if (contact) {
+        return {
+            outcome: 'reject',
+            message: `This looks like it includes ${contact.what}. Take it out so nobody can be traced, then send again.`,
+            help,
+        };
+    }
+
+    if (UNDER_18_NOW.test(text)) {
+        return {
+            outcome: 'reject',
+            message:
+                'Confessions is for adults, so we can’t take this and nothing was saved. If something is wrong at home or someone is hurting you, Childhelp answers at 1-800-422-4453 in the US, any time.',
+            help,
+        };
+    }
 
     return { outcome: flags.length > 0 ? 'hold' : 'ok', flags, help };
 }

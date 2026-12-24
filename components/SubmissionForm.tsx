@@ -25,12 +25,13 @@ export default function SubmissionForm({ mode }: { mode: Mode }) {
         const form = new FormData(event.currentTarget);
         setError("");
 
-        // Checked on this device first, so help shows before anything is sent.
+        // Checked on this device first, so help shows before anything is sent,
+        // and a story we would turn away never leaves the device.
         const check = screen(normalize(title), normalize(story));
-        if (check.outcome !== "reject" && check.help && check.help !== help) {
-            setHelp(check.help);
-            return;
-        }
+        const newHelp = check.help !== null && check.help !== help;
+        if (newHelp) setHelp(check.help);
+        if (check.outcome === "reject") return setError(check.message);
+        if (newHelp) return;
 
         setSending(true);
         const result = await send("/api/submit", {
@@ -161,7 +162,7 @@ export default function SubmissionForm({ mode }: { mode: Mode }) {
                             {error && <Notice>{error}</Notice>}
 
                             <button type="submit" disabled={sending} className={buttonStyle}>
-                                {sending ? "Sending…" : help ? "Send it anyway" : "Let it go"}
+                                {sending ? "Sending…" : help && !error ? "Send it anyway" : "Let it go"}
                             </button>
                             <p className="text-sm leading-relaxed text-gray-400">
                                 Sending lets Confessions edit your story and use it in a video, under the{" "}
